@@ -18,6 +18,9 @@ Robotic torso controlled wirelessly via a vr headset
   * [Logic System Block Diagram](#Logic-System-Block-Diagram)
   * [Electronics Photos](#Electronics-Photos)
 * [Software](#Software)
+  * [Software Overview](#Software-Overview)
+  * [Unity Code](#Unity-Code)
+  * [Arduino Code](#Arduino-Code)
 
 ### Problem Statement / Goal
 ----------------------------
@@ -80,5 +83,24 @@ The microcontroller running the RTT is an Arduino R4 WIFI. The Arduino connects 
 photos
 
 ## Software
+
+#### Software Overview
+----------------------
+
+When turned on the code stored on the Arduino automatically starts running. It begins by connecting to the internet and securing an IP address, then it waits for unity to send in data. Next Unity connects to the VR headset through Meta Quest Link, a built in feature of Meta Quest headsets that connects the stand alone VR headset to a computer. Once Unity is connected the code is run. The Unity code continuously collects the positioning data from the VR headset and converts it into joint angles, then those angles are sent over WIFI to the Arduino. Now that the Arduino has incoming data, it decodes that data packets, maps the angles to the correct signals for which servos are being used, and sends out the signals to the driver boards. 
+
+#### Unity Code
+---------------
+
+Unity's code is broken into multiple code files. DataHandler, NeckCalc, RightArmCalc, LeftArmCalc (not currently implemented), and Webcam.
+
+DataHandler: connects to the arduino using wifi, sends data to the arduino, and collects incoming data from the arduino.
+
+The DataHandler starts by using the Arduinos established IP address (manually inputed) to set up a connection through the Wifi router. Next it sets the frequency to send data to 20 hertz. Then DataHandler creates a slider from 0 to 180 assigned to the third servo's angle which is used as a test pin to test servos with manual control. Next the code sets up a UpdClient so that it can send data out through update packets. Now everything is set up for the code to process and send out the data. To do this it first pulls in the angles calculated in the other code files. Then it calls two functions, HandleOutgoingData(), and HandleIncomingData(). HandleOutgoingData() begins by comparing all the joint angles to the previous cycles angles to see if any changed, and by starting a send timer. Every cycle if the data changes or the time since the last send has been greater than 1/20 seconds, then the code proceeds to place all the joint angles into a string separated by letters going in alphabetical order, for example "{neckYawAngle}a{neckPitchAngle}b...". Finally using the UpdClient the function encodes the string into bytes and sends it to the arduino. HandleIncomingData() is not used yet in this project. The function however, checks if there is data from the arduino, decodes it, checks if anything was lost, then cleans uip the network.
+
+
+
+#### Arduino Code
+-----------------
 
 
