@@ -94,9 +94,18 @@ When turned on the code stored on the Arduino automatically starts running. It b
 
 Unity's code is broken into multiple code files. DataHandler, NeckCalc, RightArmCalc, LeftArmCalc (not currently implemented), and Webcam.
 
-DataHandler: connects to the arduino using wifi, sends data to the arduino, and collects incoming data from the arduino.
+DataHandler: Connects to the arduino using wifi, sends data to the arduino, and collects incoming data from the arduino.
 
-The DataHandler starts by using the Arduinos established IP address (manually inputed) to set up a connection through the Wifi router. Next it sets the frequency to send data to 20 hertz. Then DataHandler creates a slider from 0 to 180 assigned to the third servo's angle which is used as a test pin to test servos with manual control. Next the code sets up a UpdClient so that it can send data out through update packets. Now everything is set up for the code to process and send out the data. To do this it first pulls in the angles calculated in the other code files. Then it calls two functions, HandleOutgoingData(), and HandleIncomingData(). HandleOutgoingData() begins by comparing all the joint angles to the previous cycles angles to see if any changed, and by starting a send timer. Every cycle if the data changes or the time since the last send has been greater than 1/20 seconds, then the code proceeds to place all the joint angles into a string separated by letters going in alphabetical order, for example "{neckYawAngle}a{neckPitchAngle}b...". Finally using the UpdClient the function encodes the string into bytes and sends it to the arduino. HandleIncomingData() is not used yet in this project. The function however, checks if there is data from the arduino, decodes it, checks if anything was lost, then cleans uip the network.
+DataHandler starts by using the Arduinos established IP address (manually inputed) to set up a connection through the Wifi router. Next it sets the frequency to send data to 20 hertz. Then DataHandler creates a slider from 0 to 180 assigned to the third servo's angle which is used as a test pin to test servos with manual control. Next the code sets up a UpdClient so that it can send data out through update packets. Now everything is set up for the code to process and send out the data. To do this it first pulls in the angles calculated in the other code files. Then it calls two functions, HandleOutgoingData(), and HandleIncomingData(). HandleOutgoingData() begins by comparing all the joint angles to the previous cycles angles to see if any changed, and by starting a send timer. Every cycle if the data changes or the time since the last send has been greater than 1/20 seconds, then the code proceeds to place all the joint angles into a string separated by letters going in alphabetical order, for example "{neckYawAngle}a{neckPitchAngle}b...". Finally using the UpdClient the function encodes the string into bytes and sends it to the arduino. HandleIncomingData() is not used yet in this project. The function however, checks if there is data from the arduino, decodes it, checks if anything was lost, then cleans up the network.
+
+NeckCalc: Uses the positioning data of the VR headset to calculate joint angles for the camera mount
+
+NeckCalc begins by tracking a vector that points straight of the front of the headset. The vector is defined using euler angles and is collected using a built in function of Unity's XR interaction toolkit. Only the pitch and yaw angles are used which avoids cases of gimbal lock. The pitch and yaw angles are then mapped to the servo angles using basic math. 
+
+RightArmCalc and LeftArmCalc: Uses the positioning data of the respective VR controller to calculatie joint angles for the arms
+
+
+
 
 
 
